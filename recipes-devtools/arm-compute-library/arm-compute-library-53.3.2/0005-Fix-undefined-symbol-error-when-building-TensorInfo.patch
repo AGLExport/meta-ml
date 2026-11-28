@@ -1,7 +1,7 @@
-From 5b2cac4c7261b0313bef70248213a952a2cd96fa Mon Sep 17 00:00:00 2001
+From 4032f2db6a599e0dd2be312b401d66fd1159bbd3 Mon Sep 17 00:00:00 2001
 From: Pratham Deshmukh <p-deshmukh@ti.com>
 Date: Wed, 4 Mar 2026 15:58:06 +0530
-Subject: [PATCH 5/8] Fix undefined symbol error when building TensorInfo
+Subject: [PATCH 5/9] Fix undefined symbol error when building TensorInfo
 
 Upstream-Status: Pending
 
@@ -35,7 +35,7 @@ index 36e2772514..ea3afdc9db 100644
 @@ -406,6 +406,11 @@ ITensorInfo &TensorInfo::set_tensor_dims_state(const TensorDimsState &state)
      return *this;
  }
-
+ 
 +const TensorShape &TensorInfo::tensor_shape() const
 +{
 +    return _tensor_shape;
@@ -44,5 +44,6 @@ index 36e2772514..ea3afdc9db 100644
  ITensorInfo &TensorInfo::set_quantization_info(const QuantizationInfo &quantization_info)
  {
      _quantization_info = quantization_info;
---
-2.34.1
+-- 
+2.43.0
+

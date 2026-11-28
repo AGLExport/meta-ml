@@ -1,63 +1,50 @@
 SUMMARY = "The ARM Computer Vision and Machine Learning library"
 DESCRIPTION = "The ARM Computer Vision and Machine Learning library is a set of functions optimised for both ARM CPUs and GPUs."
-LICENSE = "MIT"
-LIC_FILES_CHKSUM = "file://LICENSES/MIT.txt;md5=3912d958d00bac4a6b550f75d7c806bb"
+LICENSE = "MIT & Apache-2.0"
+LIC_FILES_CHKSUM = " \
+    file://LICENSES/MIT.txt;md5=3912d958d00bac4a6b550f75d7c806bb \
+    file://third_party/kleidiai/LICENSES/Apache-2.0.txt;md5=c846ebb396f8b174b10ded4771514fcc \
+    "
 
 SRC_URI = " \
-    git://github.com/ARM-software/ComputeLibrary.git;branch=releases/arm_compute_52_7_0;protocol=https \
+    git://github.com/ARM-software/ComputeLibrary.git;branch=releases/arm_compute_53_3_2;protocol=https \
     file://0001-Use-ARM_COMPUTE_ENABLE_NEON-in-code-for-checking-NEO.patch \
-    file://0002-Use-ARM_COMPUTE_ENABLE_SVE-in-code-for-checking-SVE.patch \
+    file://0002-Use-ARM_COMPUTE_ENABLE_SVE-in-code-for-checking-SVE-.patch \
     file://0003-Add-source-files-at-library-definition-time.patch \
     file://0004-Allow-ARMv7-builds-using-CMake.patch \
     file://0005-Fix-undefined-symbol-error-when-building-TensorInfo.patch \
     file://0006-Remove-TARGET-dependency.patch \
-    file://0007-cmake-Generate-generic-library-name-instead-of.patch \
+    file://0007-cmake-Generate-generic-library-name-instead-of-archi.patch \
     file://0008-Add-FP16-source-path.patch \
     file://0009-cmake-Exclude-AARCH64-specific-KleiDiAI-kernels-from.patch \
 "
-SRCREV = "c9a1fff898abd5109b759e8e16616519dc758fdd"
+SRCREV = "21ebc1519d7dc6226ece3fb575a6cc12c5d4350b"
 
-# Only compatible with armv7a, armv7ve, and aarch64
+# Only compatible with aarch64
 COMPATIBLE_MACHINE = "(^$)"
 COMPATIBLE_MACHINE:aarch64 = "(.*)"
-COMPATIBLE_MACHINE:armv7a = "${@bb.utils.contains("TUNE_FEATURES","neon","(.*)","(^$)",d)}"
-COMPATIBLE_MACHINE:armv7ve = "${@bb.utils.contains("TUNE_FEATURES","neon","(.*)","(^$)",d)}"
 
 inherit cmake
 
-PACKAGECONFIG ??= "examples tests cppthreads openmp"
+PACKAGECONFIG ??= "examples cppthreads openmp"
 
-PACKAGECONFIG[Werror] = "-DARM_COMPUTE_WERROR=ON,-DARM_COMPUTE_WERROR=OFF"
+PACKAGECONFIG[Werror] = "-DARM_COMPUTE_ENABLE_WERROR=ON,-DARM_COMPUTE_ENABLE_WERROR=OFF"
 PACKAGECONFIG[examples] = "-DARM_COMPUTE_BUILD_EXAMPLES=ON,-DARM_COMPUTE_BUILD_EXAMPLES=OFF"
 PACKAGECONFIG[tests] = "-DARM_COMPUTE_BUILD_TESTING=ON,-DARM_COMPUTE_BUILD_TESTING=OFF"
-PACKAGECONFIG[cppthreads] = "-DARM_COMPUTE_CPPTHREADS=ON,-DARM_COMPUTE_CPPTHREADS=OFF"
-PACKAGECONFIG[openmp] = "-DARM_COMPUTE_OPENMP=ON,-DARM_COMPUTE_OPENMP=OFF"
+PACKAGECONFIG[cppthreads] = "-DARM_COMPUTE_ENABLE_CPPTHREADS=ON,-DARM_COMPUTE_ENABLE_CPPTHREADS=OFF"
+PACKAGECONFIG[openmp] = "-DARM_COMPUTE_ENABLE_OPENMP=ON,-DARM_COMPUTE_ENABLE_OPENMP=OFF"
+PACKAGECONFIG[asserts] = "-DARM_COMPUTE_ENABLE_ASSERTS=ON,-DARM_COMPUTE_ENABLE_ASSERTS=OFF"
 
-EXTRA_OECMAKE:append:aarch64 = " \
+# Can overwite ISA using bbappend
+ACL_TARGET_ISA ??= "armv8-a"
+
+EXTRA_OECMAKE = " \
 	-DACL_MULTI_ISA=OFF \
-	-DACL_ARCH_ISA=armv8-a \
+	-DACL_ARCH_ISA=${ACL_TARGET_ISA} \
 	-DACL_BUILD_SVE=OFF \
 	-DACL_BUILD_SVE2=OFF \
 	-DCMAKE_BUILD_TYPE=Release \
-	-DARM_COMPUTE_ENABLE_BF16=OFF \
-	-DARM_COMPUTE_ENABLE_FP16=OFF \
-	-DARM_COMPUTE_ENABLE_I8MM=OFF \
-	-DARM_COMPUTE_ASSERTS_ENABLED=ON \
-	-DARM_COMPUTE_ENABLE_FIXED_FORMAT_KERNELS=OFF \
 "
-EXTRA_OECMAKE:append:arm = " \
-	-DACL_MULTI_ISA=OFF \
-	-DACL_ARCH_ISA=armv7 \
-	-DACL_BUILD_SVE=OFF \
-	-DACL_BUILD_SVE2=OFF \
-	-DCMAKE_BUILD_TYPE=Release \
-	-DARM_COMPUTE_ENABLE_BF16=OFF \
-	-DARM_COMPUTE_ENABLE_FP16=OFF \
-	-DARM_COMPUTE_ASSERTS_ENABLED=ON \
-	-DARM_COMPUTE_ENABLE_FIXED_FORMAT_KERNELS=OFF \
-"
-
-INHIBIT_PACKAGE_DEBUG_SPLIT = "1"
 
 # package unversioned .so files in PN (they are not dev symlinks)
 FILES_SOLIBSDEV = ""
@@ -99,6 +86,7 @@ do_install:append() {
 	fi
 }
 
-PACKAGES =+ "${PN}-tests ${PN}-examples"
+PACKAGES =+ "${PN}-tests ${PN}-examples ${PN}-bin"
 FILES:${PN}-tests += "${bindir}/*/tests"
 FILES:${PN}-examples += "${bindir}/*/examples"
+FILES:${PN}-bin += "${bindir}/*"
