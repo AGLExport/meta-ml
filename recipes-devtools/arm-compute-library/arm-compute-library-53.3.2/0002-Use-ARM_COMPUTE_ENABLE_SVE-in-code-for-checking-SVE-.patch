@@ -1,7 +1,7 @@
-From efaf2a32cefa5096eeb560cb28f3d4987ac3ca18 Mon Sep 17 00:00:00 2001
+From cf98a4a9ae97968bc0e418bbc723fc6fc8f73274 Mon Sep 17 00:00:00 2001
 From: Pratham Deshmukh <p-deshmukh@ti.com>
 Date: Wed, 4 Mar 2026 15:30:57 +0530
-Subject: [PATCH 2/8] Use ARM_COMPUTE_ENABLE_SVE in code for checking SVE
+Subject: [PATCH 2/9] Use ARM_COMPUTE_ENABLE_SVE in code for checking SVE
  support
 
 ENABLE_SVE is a flag used by the build systems. The flag used in code
@@ -27,7 +27,7 @@ Signed-off-by: Pratham Deshmukh <p-deshmukh@ti.com>
  7 files changed, 19 insertions(+), 22 deletions(-)
 
 diff --git a/BUILD.bazel b/BUILD.bazel
-index d555ccea45..28f39d64d9 100644
+index ec2aa95e79..5afb8c898e 100644
 --- a/BUILD.bazel
 +++ b/BUILD.bazel
 @@ -297,7 +297,6 @@ cc_library(
@@ -46,7 +46,7 @@ index d555ccea45..28f39d64d9 100644
          "ARM_COMPUTE_ENABLE_SVE",
          "ARM_COMPUTE_ENABLE_BF16",
      ],
-@@ -409,7 +407,6 @@ cc_library(
+@@ -406,7 +404,6 @@ cc_library(
          "//conditions:default": [],
      }),
      local_defines = [
@@ -55,7 +55,7 @@ index d555ccea45..28f39d64d9 100644
          "ARM_COMPUTE_ENABLE_BF16",
      ],
 diff --git a/SConscript b/SConscript
-index 45a9471d34..0fee195ecf 100644
+index 51c2c80ae1..9a9810cf8e 100644
 --- a/SConscript
 +++ b/SConscript
 @@ -98,7 +98,7 @@ def build_multiisa_lib_objects():
@@ -68,18 +68,18 @@ index 45a9471d34..0fee195ecf 100644
                             'ARM_COMPUTE_ENABLE_SVEF32MM', 'ARM_COMPUTE_ENABLE_SME',
                             'ARM_COMPUTE_ENABLE_SME2', 'ENABLE_SME'])
 diff --git a/SConstruct b/SConstruct
-index 1fce556c8e..22a30f3eb2 100644
+index 20a2073496..6439eecd3c 100644
 --- a/SConstruct
 +++ b/SConstruct
 @@ -337,7 +337,7 @@ if 'v7a' in env['arch'] and env['estate'] == '64':
  env.Append(CPPDEFINES = ['ARM_COMPUTE_ENABLE_NEON'])
-
+ 
  if 'sve' in env['arch']:
 -    env.Append(CPPDEFINES = ['ENABLE_SVE', 'ARM_COMPUTE_ENABLE_SVE'])
 +    env.Append(CPPDEFINES = ['ARM_COMPUTE_ENABLE_SVE'])
      if 'sve2' in env['arch']:
          env.Append(CPPDEFINES = ['ARM_COMPUTE_ENABLE_SVE2'])
-
+ 
 diff --git a/src/core/NEON/kernels/batchnormalization/impl/SVE/fp16.cpp b/src/core/NEON/kernels/batchnormalization/impl/SVE/fp16.cpp
 index 48caaa3e63..e07593312c 100644
 --- a/src/core/NEON/kernels/batchnormalization/impl/SVE/fp16.cpp
@@ -101,7 +101,7 @@ index df4fbfe607..0d52d2c3c0 100644
 -#endif // ENABLE_SVE
 +#endif // ARM_COMPUTE_ENABLE_SVE
 diff --git a/tests/validation/NEON/ArithmeticAddition.cpp b/tests/validation/NEON/ArithmeticAddition.cpp
-index 94a24cffd4..b51ff77fd3 100644
+index 226f2bb1f9..2a21adfb69 100644
 --- a/tests/validation/NEON/ArithmeticAddition.cpp
 +++ b/tests/validation/NEON/ArithmeticAddition.cpp
 @@ -49,12 +49,12 @@ namespace validation
@@ -184,5 +184,6 @@ index a432482623..fe86d784eb 100644
                  default:
                      return AbsoluteTolerance<float>(0.00001f);
              }
---
-2.34.1
+-- 
+2.43.0
+
