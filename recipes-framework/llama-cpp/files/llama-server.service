@@ -3,8 +3,11 @@ Description=llama.cpp LLM inference server
 After=network-online.target
 
 [Service]
+Type=simple
+DynamicUser=yes
 User=llama-server
 Group=llama-server
+CacheDirectory=llama-server
 
 ExecStart=/usr/bin/llama-server
 

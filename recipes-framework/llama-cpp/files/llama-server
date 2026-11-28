@@ -1,16 +1,21 @@
 # Run llama-server --help for the list of usable environment variables
 # to be set in this file
 
-# For example, to override some of the defaults:
+# Set model
+LLAMA_ARG_MODEL=/usr/share/gguf/gemma-4-e2b-it-q3-k-m/gemma-4-E2B-it-Q3_K_M.gguf
 
 # Listen on all network interfaces
-#LLAMA_ARG_HOST=0.0.0.0
+LLAMA_ARG_HOST=127.0.0.1
+LLAMA_ARG_PORT=8080
+
+# Limit the context size of each session
+LLAMA_ARG_CTX_SIZE=10240
+
+# Use CPU
+LLAMA_ARG_DEVICE=none
 
 # Download and use a single LLM (from HuggingFace.com)
 #LLAMA_ARG_HF_REPO=allenai/OLMo-2-0425-1B-Instruct-GGUF
-
-# Limit the context size of each session
-#LLAMA_ARG_CTX_SIZE=10240
 
 # Set an API key restricting access
 #LLAMA_API_KEY=
