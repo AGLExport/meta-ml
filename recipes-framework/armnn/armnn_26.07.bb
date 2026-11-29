@@ -3,31 +3,23 @@ DESCRIPTION = "Linux software and tools to enable machine learning workloads on 
 LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=3e14a924c16f7d828b8335a59da64074"
 
-BRANCH = "branches/armnn_26_01"
+BRANCH = "branches/armnn_26_07"
 SRC_URI = "git://github.com/ARM-software/armnn.git;branch=${BRANCH};protocol=https"
 
-# v26.01
-SRCREV = "600c0004a2a7a2d600a3bce22ef83193de1dde57"
+# v26.07
+SRCREV = "944dced728aba2d8d82c1f4f45458f6a4408372f"
 
-# Only compatible with armv7a, armv7ve, and aarch64
+# Only compatible with aarch64
 COMPATIBLE_MACHINE = "(^$)"
 COMPATIBLE_MACHINE:aarch64 = "(.*)"
-COMPATIBLE_MACHINE:armv7a = "${@bb.utils.contains("TUNE_FEATURES","neon","(.*)","(^$)",d)}"
-COMPATIBLE_MACHINE:armv7ve = "${@bb.utils.contains("TUNE_FEATURES","neon","(.*)","(^$)",d)}"
 
-inherit cmake
-inherit pkgconfig
+inherit cmake pkgconfig
 
 DEPENDS = " \
-    boost \
-    protobuf \
-    xxd-native \
     arm-compute-library \
 "
 
-PACKAGECONFIG += "unit-tests tests ref"
-PACKAGECONFIG += "${@bb.utils.contains('TARGET_ARCH', 'aarch64', 'neon', '', d)}"
-PACKAGECONFIG += "${@bb.utils.contains('TARGET_ARCH', 'arm', 'neon', '', d)}"
+PACKAGECONFIG = "ref neon"
 
 PACKAGECONFIG[neon] = "-DARMCOMPUTENEON=1, -DARMCOMPUTENEON=0"
 PACKAGECONFIG[unit-tests] = "-DBUILD_UNIT_TESTS=1, -DBUILD_UNIT_TESTS=0"
@@ -35,13 +27,19 @@ PACKAGECONFIG[tests] = "-DBUILD_TESTS=1, -DBUILD_TESTS=0"
 PACKAGECONFIG[ref] = "-DARMNNREF=1, -DARMNNREF=0"
 
 EXTRA_OECMAKE += " \
-    -DHALF_INCLUDE=${STAGING_DIR_TARGET} \
+    -DHALF_INCLUDE=${STAGING_INCDIR} \
     -DARMCOMPUTE_LIBRARY_RELEASE=${STAGING_LIBDIR}/libarm_compute.so \
     -DARMCOMPUTE_LIBRARY_DEBUG=${STAGING_LIBDIR}/libarm_compute.so \
     -DARMCOMPUTE_INCLUDE=${STAGING_INCDIR} \
 "
 
 do_install:append() {
+
+	# Remove build-time sysroot paths from the exported CMake targets.
+	sed -i \
+		-e 's|${RECIPE_SYSROOT}${libdir}/libarm_compute.so|arm_compute|g' \
+		${D}${libdir}/cmake/armnn/ArmnnTargets.cmake
+
     CP_ARGS="-Prf --preserve=mode,timestamps --no-preserve=ownership"
 
     if ${@bb.utils.contains('PACKAGECONFIG', 'tests', 'true', 'false', d)}; then
@@ -59,10 +57,5 @@ do_install:append() {
     fi
 }
 
-CXXFLAGS += "-Wno-error=array-bounds -Wno-error=deprecated-declarations -Wno-error=nonnull"
-
 FILES:${PN} += "${libdir}/*"
 FILES:${PN}-dev += "${includedir}/* ${libdir}/cmake/armnn/* ${libdir}/pkgconfig/*.pc ${bindir}/*"
-
-INSANE_SKIP:${PN} = "dev-so"
-INSANE_SKIP:${PN}-dev += "buildpaths"
