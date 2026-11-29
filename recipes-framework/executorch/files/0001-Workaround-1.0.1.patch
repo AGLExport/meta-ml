@@ -3,6 +3,8 @@ From: t-kuha <imagingnerd@gmail.com>
 Date: Tue, 3 Feb 2026 22:59:08 +0900
 Subject: [PATCH] Workaround (1.0.1)
 
+Upstream-Status: Pending
+
 ---
  CMakeLists.txt                       | 12 +-----------
  extension/evalue_util/CMakeLists.txt |  2 +-
