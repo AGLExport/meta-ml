@@ -11,10 +11,6 @@ PR = "r0"
 LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://${S}/LICENSE;md5=21b445d32b017a5a4607858143cf7b27"
 
-# The ExecuTorch repo must be cloned into a directory named exactly `executorch`
-S = "${WORKDIR}/git"
-
-FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
 # "gitsm" not working?
 SRC_URI = " \
     git://github.com/pytorch/executorch.git;protocol=https;branch=release/0.5 \
