@@ -4,6 +4,8 @@ meta-ml is a Yocto Project layer that provides recipes for machine learning libr
 
 It is compatible with Yocto Project Wrynose (6.0.x).
 
+To use ExecuTorch, meta-python-ai(https://github.com/zboszor/meta-python-ai.git) is required.
+
 ***
 
 ## Features
@@ -12,7 +14,7 @@ It is compatible with Yocto Project Wrynose (6.0.x).
 
 - __ARM ComputeLibrary (ACL)__: v53.3.2
 - __ARM NN__: v26.07
-- __ExecuTorch__: TODO
+- __ExecuTorch__: v1.6.0
 - __llama.cpp__: v1.1.0
 - __onednn__: v3.14.2
 
