@@ -19,12 +19,13 @@ DEPENDS = " \
     arm-compute-library \
 "
 
-PACKAGECONFIG = "ref neon"
+PACKAGECONFIG ??= "ref neon"
 
 PACKAGECONFIG[neon] = "-DARMCOMPUTENEON=1, -DARMCOMPUTENEON=0"
 PACKAGECONFIG[unit-tests] = "-DBUILD_UNIT_TESTS=1, -DBUILD_UNIT_TESTS=0"
 PACKAGECONFIG[tests] = "-DBUILD_TESTS=1, -DBUILD_TESTS=0"
 PACKAGECONFIG[ref] = "-DARMNNREF=1, -DARMNNREF=0"
+PACKAGECONFIG[shared] = "-DBUILD_SHARED_LIBS=ON, -DBUILD_SHARED_LIBS=OFF"
 
 EXTRA_OECMAKE += " \
     -DHALF_INCLUDE=${STAGING_INCDIR} \
@@ -57,5 +58,4 @@ do_install:append() {
     fi
 }
 
-FILES:${PN} += "${libdir}/*"
-FILES:${PN}-dev += "${includedir}/* ${libdir}/cmake/armnn/* ${libdir}/pkgconfig/*.pc ${bindir}/*"
+RDEPENDS:${PN}-dev = "${PN}-staticdev"
