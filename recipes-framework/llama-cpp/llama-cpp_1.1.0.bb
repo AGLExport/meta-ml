@@ -43,10 +43,10 @@ do_install:append() {
 }
 
 PACKAGES:prepend = " \
-    lib${PN} ${PN}-services ${PN}-tests ${PN}-tools ${PN}-examples \
+    ${PN}-services ${PN}-tests ${PN}-tools ${PN}-examples \
     "
 
-FILES:lib${PN} = " \
+FILES:${PN} = " \
     ${libdir}/libllama${SOLIBS} ${libdir}/libllama-common${SOLIBS} \
     ${libdir}/libmtmd${SOLIBS} \
     ${libdir}/libggml${SOLIBS} ${libdir}/libggml-base${SOLIBS} \
@@ -68,6 +68,7 @@ FILES:${PN}-tests  = " \
 RDEPENDS:${PN}-tests = "${PN}"
 
 FILES:${PN}-tools  = " \
+    ${bindir}/llama \
     ${bindir}/llama-bench       ${bindir}/llama-cli \
     ${bindir}/llama-completion  ${bindir}/llama-quantize \
     ${bindir}/llama-server      ${bindir}/llama-batched-bench \
@@ -86,7 +87,6 @@ FILES:${PN}-tools  = " \
     ${libdir}/libllama-batched-bench-impl.so \
     ${libdir}/libllama-perplexity-impl.so \
     "
-RDEPENDS:${PN}-tools = "${PN}"
 
 FILES:${PN}-examples  = " \
     ${bindir}/llama-batched       ${bindir}/llama-eval-callback \
@@ -102,5 +102,3 @@ FILES:${PN}-examples  = " \
     ${bindir}/llama-parallel      ${bindir}/llama-simple-chat \
     "
 RDEPENDS:${PN}-examples = "${PN}-tools"
-
-RDEPENDS:${PN} = "lib${PN}"
