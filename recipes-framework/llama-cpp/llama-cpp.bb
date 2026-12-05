@@ -12,7 +12,6 @@ PV = "1.1.0"
 SRC_URI = "\
     git://github.com/ggml-org/llama.cpp.git;protocol=https;branch=master \
     file://llama-server.service \
-    file://llama-server \
 "
 
 SRCREV = "171527522610996f5f0acf12334e185156ca8f44"
@@ -33,14 +32,11 @@ EXTRA_OECMAKE = " \
     -DCMAKE_BUILD_TYPE=Release \
     -DLLAMA_BUILD_TESTS=OFF \
 "
-LLAMA_DEFAULT_MODEL_PN = "gemma-4-e2b-it-q3-k-m"
+LLAMA_DEFAULT_MODEL_PN ??= "gemma-4-e2b-it-q3-k-m"
 
 do_install:append() {
     install -d ${D}/${systemd_unitdir}/system
     install -m 0644 ${UNPACKDIR}/llama-server.service ${D}/${systemd_unitdir}/system
-
-    install -d ${D}${sysconfdir}/default/
-    install -m 0644 ${UNPACKDIR}/llama-server ${D}${sysconfdir}/default/
 
     install -d ${D}${localstatedir}/lib/llama-server
     install -d ${D}${localstatedir}/cache/llama-server
@@ -64,7 +60,7 @@ FILES:${PN}-services  = " \
     "
 SYSTEMD_PACKAGES = "${PN}-services"
 SYSTEMD_SERVICE:${PN}-services = "llama-server.service"
-RDEPENDS:${PN}-services = "${PN}-tools ${LLAMA_DEFAULT_MODEL_PN}"
+RDEPENDS:${PN}-services = "${PN}-tools ${LLAMA_DEFAULT_MODEL_PN}-llama-server"
 
 FILES:${PN}-tests  = " \
     ${bindir}/test-* \

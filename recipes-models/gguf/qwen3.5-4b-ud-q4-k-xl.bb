@@ -14,6 +14,7 @@ SRC_URI = " \
     https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/${SRC_DL_REV}/Qwen3.5-4B-UD-Q4_K_XL.gguf;name=model \
     https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/${SRC_DL_REV}/README.md;downloadfilename=${BPN}-README.md;name=readme \
     https://huggingface.co/Qwen/Qwen3.5-4B/resolve/${LIC_DL_REV}/LICENSE;downloadfilename=${BPN}-LICENSE;name=license \
+    file://llama-server \
     "
 SRC_URI[model.sha256sum] = "b252c5610a42ca82d20fe2a12813e9d069eed89292907e26c783eeb0bc961bc7"
 SRC_URI[readme.sha256sum] = "28546f5fc4f22ee1b3f17b908957f17fcfa66174032136265bdb27f404bc1e6c"
@@ -32,11 +33,21 @@ do_install() {
     cp ${S}/Qwen3.5-4B-UD-Q4_K_XL.gguf ${D}${datadir}/gguf/${PN}
     cp ${S}/${BPN}-README.md ${D}${datadir}/gguf/${PN}
     cp ${S}/${BPN}-LICENSE ${D}${datadir}/gguf/${PN}
+
+    install -d ${D}${sysconfdir}/default/
+    install -m 0644 ${UNPACKDIR}/llama-server ${D}${sysconfdir}/default/
 }
 
 PACKAGES = "\
+    ${PN}-llama-server \
     ${PN} \
 "
+
+FILES:${PN}-llama-server = " \
+    ${sysconfdir}/*/* \
+"
+CONFFILES:${PN}-llama-server = "${sysconfdir}/default/llama-server"
+RDEPENDS:${PN}-llama-server = "${PN}"
 
 FILES:${PN} = " \
     ${datadir}/gguf/${PN}/* \
