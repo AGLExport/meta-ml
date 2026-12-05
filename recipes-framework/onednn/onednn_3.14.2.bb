@@ -19,7 +19,7 @@ LIC_FILES_CHKSUM = " \
 COMPATIBLE_MACHINE = "(^$)"
 COMPATIBLE_MACHINE:aarch64 = "(.*)"
 
-DEPENDS:append = " arm-compute-library"
+DEPENDS = " arm-compute-library"
 
 SRC_URI = " \
     git://github.com/uxlfoundation/oneDNN.git;protocol=https;branch=rls-v3.14 \
@@ -27,10 +27,44 @@ SRC_URI = " \
 
 SRCREV = "4db284662a37cf46401655b5ee99391d9de52c00"
 
-inherit cmake
+inherit cmake pkgconfig
+
+PACKAGECONFIG ??= "training jitprof"
+
+PACKAGECONFIG[example] = "-DONEDNN_BUILD_EXAMPLES=ON -DDNNL_BUILD_EXAMPLES=ON, -DONEDNN_BUILD_EXAMPLES=OFF -DDNNL_BUILD_EXAMPLES=OFF"
+PACKAGECONFIG[tests] = "-DONEDNN_BUILD_TESTS=ON -DDNNL_BUILD_TESTS=ON, -DONEDNN_BUILD_TESTS=OFF -DDNNL_BUILD_TESTS=OFF"
+PACKAGECONFIG[verbose] = "-DONEDNN_VERBOSE=ON, -DONEDNN_VERBOSE=OFF"
+PACKAGECONFIG[training] = "-DONEDNN_ENABLE_WORKLOAD=TRAINING, -DONEDNN_ENABLE_WORKLOAD=INFERENCE"
+PACKAGECONFIG[concurrentexec] = "-DONEDNN_ENABLE_CONCURRENT_EXEC=ON,-DONEDNN_ENABLE_CONCURRENT_EXEC=OFF"
+PACKAGECONFIG[experimental] = "-DONEDNN_EXPERIMENTAL=ON,-DONEDNN_EXPERIMENTAL=OFF"
+PACKAGECONFIG[jitprof] = "-DONEDNN_ENABLE_JIT_PROFILING=ON,-DONEDNN_ENABLE_JIT_PROFILING=OFF"
+PACKAGECONFIG[devmode] = "-DONEDNN_DEV_MODE=ON,-DONEDNN_DEV_MODE=OFF"
+
+# Refer to https://uxlfoundation.github.io/oneDNN/dev_guide_build_options.html for available options.
+ONEDNN_CPU_RUNTIME ??= "OMP"
+ONEDNN_ENABLE_PRIMITIVE ??= "ALL"
 
 EXTRA_OECMAKE = "\
     -DCMAKE_BUILD_TYPE=Release \
-    -DACL_ROOT_DIR=${PKG_CONFIG_SYSROOT_DIR}/usr \
     -DDNNL_AARCH64_USE_ACL=ON \
+    -DONEDNN_CPU_RUNTIME=${ONEDNN_CPU_RUNTIME} \
+    -DONEDNN_ENABLE_PRIMITIVE=${ONEDNN_ENABLE_PRIMITIVE} \
 "
+do_install:append() {
+    if ${@bb.utils.contains('PACKAGECONFIG', 'tests', 'true', 'false', d)}; then
+        install -d ${D}${bindir}/${P}/tests
+        find ${B}/tests -maxdepth 1 -type f -executable -exec cp $CP_ARGS {} ${D}${bindir}/${P}/tests \;
+    fi
+
+    if ${@bb.utils.contains('PACKAGECONFIG', 'example', 'true', 'false', d)}; then
+        install -d ${D}${bindir}/${P}/example
+        find ${B}/examples -maxdepth 1 -type f -executable -exec cp $CP_ARGS {} ${D}${bindir}/${P}/example \;
+    fi
+}
+
+PACKAGES:prepend = " \
+    ${PN}-tests ${PN}-examples \
+    "
+FILES:${PN}-tests += "${bindir}/${P}/tests/*"
+FILES:${PN}-examples += "${bindir}/${P}/example/*"
+FILES:${PN}-staticdev += "${libdir}/cmake/KleidiAIOps/*"
