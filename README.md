@@ -20,7 +20,6 @@ To use ExecuTorch, meta-python-ai(https://github.com/zboszor/meta-python-ai.git)
 
 #### Recipes for required dependencies
 
-- __buck2__: 2026.11.15 (Required by ExecuTorch, prebuilt x86-64 binaries)
 - __flatbuffers__: 24.3.25 (Required by ExecuTorch, compat version)
 
 
@@ -28,12 +27,33 @@ To use ExecuTorch, meta-python-ai(https://github.com/zboszor/meta-python-ai.git)
 
 #### For llama
 
-- __gemma-2-2b-jpn-it-Q3_K_M model__: https://huggingface.co/wamo2351/gemma-2-2b-jpn-it-Q3_K_M
 - __gemma-4-E2B-it-GGUF model__: https://huggingface.co/unsloth/gemma-4-E2B-it-GGUF
 - __Qwen3.5-4B-UD-Q4_K_XL model__: https://huggingface.co/unsloth/Qwen3.5-4B-GGUF
 
 ***
 
-## Note on PyTorch
+## Customize for each recipe using .bbappend
 
-- Now that aarch64 version of wheel is available via PyPI, PyTorch recipe has been dropped.
+### llama-cpp
+
+The llama-cpp recipe automatically enables Vulkan support if `DISTRO_FEATURES` includes `vulkan`. When you want to enable or disable Vulkan support, you should override `PACKAGECONFIG` using a `.bbappend` file.
+
+### arm-compute-library
+
+When you want to customize build options, you should override `PACKAGECONFIG` using a `.bbappend` file.
+
+__Available options:__ Werror, examples (enabled by default), tests, cppthreads (enabled by default), openmp (enabled by default), asserts.
+
+The default build uses the "armv8-a" ISA. It can be overridden by ACL_TARGET_ISA using a `.bbappend` file.
+
+### armnn
+
+When you want to customize build options, you should override `PACKAGECONFIG` using a `.bbappend` file.
+
+__Available options:__ neon (enabled by default), unit-tests, tests, ref (enabled by default), shared.
+
+### onednn
+
+When you want to customize build options, you should override `PACKAGECONFIG` using a `.bbappend` file.
+
+__Available options:__ example, tests, verbose, training (enabled by default), concurrentexec, experimental, jitprof (enabled by default), devmode.
