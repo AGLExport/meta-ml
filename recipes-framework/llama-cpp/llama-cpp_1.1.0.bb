@@ -3,12 +3,14 @@ DESCRIPTION = "Llama.cpp (LLaMA C++) allows you to run efficient Large Language 
 HOMEPAGE = "https://llama-cpp.com/"
 BUGTRACKER = "https://github.com/ggml-org/llama.cpp/issues"
 SECTION = "base"
-LICENSE = "MIT"
-LIC_FILES_CHKSUM = "file://${S}/LICENSE;md5=223b26b3c1143120c87e2b13111d3e99"
+LICENSE = "MIT & BSD-2-Clause"
+LIC_FILES_CHKSUM = " \
+    file://LICENSE;md5=223b26b3c1143120c87e2b13111d3e99 \
+    file://vendor/hash/xxhash/LICENSE;md5=13be6b481ff5616f77dda971191bb29b \
+"
 
 DEPENDS = "openssl"
 
-PV = "1.1.0"
 SRC_URI = "\
     git://github.com/ggml-org/llama.cpp.git;protocol=https;branch=master \
     file://llama-server.service \
